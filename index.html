@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luz & Aroma — Sistema de Reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FAF7F2; --warm: #F0E8DE; --gold: #C9A96E; --gold-dark: #8B6A3E;
+    --dark: #2C2416; --mid: #6B5B45; --light: #D8CDBF; --white: #FFFEFB;
+    --green: #4A6741; --shadow: 0 18px 40px rgba(44,36,22,0.12);
+    --radius: 20px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: radial-gradient(circle at top left, rgba(201,169,110,0.18), transparent 22%),
+                radial-gradient(circle at bottom right, rgba(74,103,65,0.14), transparent 18%),
+                var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  .serif { font-family: 'Cormorant Garamond', serif; }
+
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .login-box {
+    background: rgba(255,255,251,0.96);
+    border-radius: 28px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(216,205,191,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .login-box::before {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.28), transparent 65%);
+    top: -80px;
+    right: -80px;
+    pointer-events: none;
+  }
+  .login-box::after {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,103,65,0.20), transparent 60%);
+    bottom: -60px;
+    left: -60px;
+    pointer-events: none;
+  }
+  .brand-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.6rem;
+    font-weight: 300;
+    color: var(--dark);
+    letter-spacing: 0.08em;
+    line-height: 1.05;
+  }
+  .brand-logo span { color: var(--gold); font-style: italic; }
+  .brand-sub {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-top: 6px;
+  }
+  .login-divider {
+    width: 56px;
+    height: 2px;
+    background: var(--gold);
+    margin: 1.5rem auto 1.75rem;
+  }
+
+  .portal-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+    background: var(--warm);
+    border-radius: 12px;
+    padding: 6px;
+    border: 1px solid rgba(216,205,191,0.8);
+  }
+  .portal-tab {
+    flex: 1;
+    padding: 12px 0;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--mid);
+    transition: all 0.25s;
+  }
+  .portal-tab.active {
+    background: var(--white);
+    color: var(--dark);
+    font-weight: 600;
+    box-shadow: 0 4px 18px rgba(44,36,22,0.10);
+  }
+
+  .inputs-grid {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+  .inp, .field {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid rgba(216,205,191,0.95);
+    border-radius: 14px;
+    background: var(--warm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    outline: none;
+    transition: border 0.2s, background 0.2s, transform 0.2s;
+  }
+  .inp:focus, .field:focus {
+    border-color: var(--gold);
+    background: #fff;
+    transform: translateY(-1px);
+  }
+  .btn-primary, .btn-secondary, .btn-register {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-primary {
+    background: var(--dark);
+    color: var(--cream);
+    box-shadow: 0 12px 24px rgba(44,36,22,0.12);
+  }
+  .btn-primary:hover { background: var(--gold-dark); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--dark);
+    border: 1px solid rgba(216,205,191,0.9);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.8); }
+  .btn-register {
+    background: var(--gold);
+    color: var(--dark);
+  }
+  .btn-register:hover { background: var(--gold-dark); color: #fff; }
+
+  .login-hint {
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 14px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .login-hint strong { color: var(--dark); }
+
+  #app { display: none; min-height: 100vh; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 26px; background: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(216,205,191,0.85); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+  .topbar-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--dark); }
+  .topbar-brand span { color: var(--gold); font-style: italic; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-badge { font-size: 12px; color: var(--mid); background: var(--warm); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(216,205,191,0.9); }
+  .btn-logout { font-size: 12px; color: var(--mid); background: none; border: 1px solid rgba(216,205,191,0.9); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .btn-logout:hover { border-color: var(--gold); color: var(--dark); }
+
+  .main-layout { display: flex; min-height: calc(100vh - 72px); }
+  .sidebar { width: 230px; background: rgba(255,255,255,0.98); border-right: 1px solid rgba(216,205,191,0.9); padding: 1.5rem 1rem; flex-shrink: 0; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--mid); transition: all 0.18s; border-left: 3px solid transparent; border-radius: 12px; margin-bottom: 8px; }
+  .nav-item:hover { color: var(--dark); background: rgba(242,237,227,0.85); }
+  .nav-item.active { color: var(--dark); background: rgba(242,237,227,0.98); border-left-color: var(--gold); font-weight: 600; }
+  .nav-icon { font-size: 16px; }
+  .content { flex: 1; padding: 2rem 2.4rem; overflow-y: auto; background: transparent; }
+  .page-header { margin-bottom: 1.7rem; }
+  .page-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400; color: var(--dark); }
+  .page-sub { font-size: 13px; color: var(--mid); margin-top: 6px; }
+
+  .card { background: rgba(255,255,251,0.96); border-radius: var(--radius); border: 1px solid rgba(216,205,191,0.9); padding: 1.6rem; margin-bottom: 1.4rem; box-shadow: 0 18px 40px rgba(44,36,22,0.06); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group.full { grid-column: 1/-1; }
+  .label { font-size: 12px; font-weight: 600; color: var(--mid); letter-spacing: 0.05em; text-transform: uppercase; }
+  .field { padding: 12px 14px; border: 1px solid rgba(216,205,191,0.95); border-radius: 14px; background: var(--warm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--dark); outline: none; transition: border 0.2s; }
+  .field:focus { border-color: var(--gold); background: #fff; }
+
+  .fragrance-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+  .frag-opt { border: 1.5px solid rgba(216,205,191,0.9); border-radius: 16px; padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.25s; background: var(--warm); }
+  .frag-opt.selected { border-color: var(--gold); background: #FFF8E8; box-shadow: inset 0 0 0 1px rgba(201,169,110,0.16); }
+  .frag-visual { width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; background: rgba(255,255,255,0.9); box-shadow: inset 0 0 0 1px rgba(216,205,191,0.4); }
+  .frag-name { font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+  .frag-desc { font-size: 11px; color: var(--mid); line-height: 1.4; }
+
+  .pay-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .pay-opt { border: 1.5px solid rgba(216,205,191,0.9); border-radius: 14px; padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.25s; background: var(--warm); font-size: 12px; color: var(--mid); font-weight: 600; }
+  .pay-opt.selected { border-color: var(--gold); background: #FFF7E4; color: var(--dark); }
+  .btn-add { background: var(--dark); color: var(--cream); border: none; padding: 12px 26px; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.25s; margin-top: 10px; }
+  .btn-add:hover { background: var(--gold-dark); }
+
+  .orders-list, .candles-grid, .cart-items, .delivery-opts { display: grid; gap: 12px; }
+  .order-card, .candle-card, .cart-item, .delivery-opt, .client-order-view { border-radius: 22px; }
+  .order-card { background: rgba(255,255,251,0.96); border: 1px solid rgba(216,205,191,0.9); padding: 16px; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 16px; }
+  .order-num { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: var(--gold); text-align: center; }
+  .order-name { font-weight: 600; font-size: 14px; color: var(--dark); }
+  .order-meta { font-size: 12px; color: var(--mid); margin-top: 4px; }
+  .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+  .badge-pending { background: #FEF3CD; color: #7A5800; }
+  .badge-production { background: #D4EDDA; color: #1A5C2A; }
+  .badge-delivered { background: #D1ECF1; color: #0C4A52; }
+
+  .status-select { padding: 8px 10px; border: 1px solid rgba(216,205,191,0.95); border-radius: 12px; background: var(--warm); font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--dark); cursor: pointer; outline: none; }
+  .status-select:focus { border-color: var(--gold); }
+
+  .candle-card { background: rgba(255,255,251,0.96); border: 1px solid rgba(216,205,191,0.9); padding: 1.4rem 1.2rem; text-align: center; transition: all 0.25s; cursor: pointer; }
+  .candle-card:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 24px 40px rgba(44,36,22,0.08); }
+  .candle-visual { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(255,255,255,0.9); font-size: 2rem; }
+  .candle-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500; color: var(--dark); }
+  .candle-desc { font-size: 12px; color: var(--mid); margin: 8px 0 12px; line-height: 1.5; }
+  .candle-price { font-size: 13px; color: var(--gold-dark); font-weight: 700; }
+  .qty-ctrl { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 12px; }
+  .qty-btn { width: 30px; height: 30px; border: 1px solid rgba(216,205,191,0.9); border-radius: 10px; background: var(--warm); cursor: pointer; font-size: 16px; color: var(--dark); display: grid; place-items: center; }
+  .qty-btn:hover { background: var(--gold); color: var(--white); border-color: var(--gold); }
+  .qty-val { font-weight: 700; min-width: 24px; text-align: center; }
+
+  .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--warm); border: 1px solid rgba(216,205,191,0.9); }
+  .cart-item-left { display: flex; align-items: center; gap: 12px; }
+  .cart-name { font-weight: 600; font-size: 13px; }
+  .cart-qty { font-size: 12px; color: var(--mid); }
+  .btn-remove { background: none; border: none; color: #B44545; cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 8px; transition: background 0.15s; }
+  .btn-remove:hover { background: rgba(180,69,69,0.12); }
+
+  .delivery-opts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .delivery-opt { border: 1.5px solid rgba(216,205,191,0.9); border-radius: 18px; padding: 16px; cursor: pointer; transition: all 0.25s; background: var(--warm); }
+  .delivery-opt.selected { border-color: var(--gold); background: #FFF7E2; }
+  .delivery-opt-title { font-weight: 700; font-size: 13px; color: var(--dark); }
+  .delivery-opt-desc { font-size: 11px; color: var(--mid); margin-top: 4px; }
+
+  .client-order-view { background: rgba(255,255,251,0.96); border: 1px solid rgba(216,205,191,0.95); overflow: hidden; }
+  .cov-header { background: var(--dark); color: var(--cream); padding: 1.2rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+  .cov-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; }
+  .cov-body { padding: 1.5rem; }
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(216,205,191,0.35); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--mid); }
+  .info-val { font-weight: 600; text-align: right; }
+
+  .timeline { display: flex; gap: 0; margin: 1rem 0 1.2rem; background: var(--warm); border-radius: 999px; overflow: hidden; border: 1px solid rgba(216,205,191,0.85); }
+  .timeline-step { flex: 1; padding: 10px 8px; text-align: center; font-size: 11px; color: var(--mid); }
+  .timeline-step.done { background: var(--dark); color: var(--cream); }
+  .timeline-step.active { background: var(--gold); color: var(--white); }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--mid); }
+  .empty-icon { font-size: 2.3rem; margin-bottom: 0.9rem; opacity: 0.65; }
+  .empty-text { font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--dark); color: var(--cream); padding: 12px 20px; border-radius: 14px; font-size: 13px; z-index: 999; opacity: 0; transform: translateY(16px); transition: all 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 500; color: var(--dark); margin-bottom: 14px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 1.5rem; }
+  .stat-card { background: rgba(255,255,251,0.96); border: 1px solid rgba(216,205,191,0.9); border-radius: 20px; padding: 1.2rem 1.1rem; text-align: center; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 400; color: var(--dark); }
+  .stat-label { font-size: 11px; color: var(--mid); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 4px; }
+
+  .search-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem; }
+  .search-inp, .filter-select { flex: 1; min-width: 160px; padding: 12px 14px; border: 1px solid rgba(216,205,191,0.95); border-radius: 14px; background: #fff; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--dark); outline: none; }
+  .payment-search { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .btn-search-order { padding: 12px 18px; background: var(--dark); color: var(--cream); border: none; border-radius: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; transition: background 0.25s; }
+  .btn-search-order:hover { background: var(--gold-dark); }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="brand-logo">Luz <span>&</span> Aroma</div>
+    <div class="brand-sub">Velas Artesanais</div>
+    <div class="login-divider"></div>
+
+    <div class="portal-tabs">
+      <button class="portal-tab active" onclick="switchPortal('atendente')">Atendente</button>
+      <button class="portal-tab" onclick="switchPortal('cliente')">Cliente</button>
+    </div>
+
+    <div id="auth-forms">
+      <div class="inputs-grid">
+        <input class="inp" id="login-user" type="text" placeholder="Usuário">
+        <input class="inp" id="login-pass" type="password" placeholder="Senha">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+
+      <div class="login-hint" id="login-hint">Atendente: admin / admin123 · Cliente: cliente / vela123</div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">Luz <span>&</span> Aroma</div>
+    <div class="topbar-right">
+      <div class="user-badge" id="user-badge">–</div>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FRAGRANCES = [
+  { id:'lavanda',  name:'Lavanda',  emoji:'🌿', desc:'Relaxante e floral',    price:35, visual:'🌾' },
+  { id:'baunilha', name:'Baunilha', emoji:'🍦', desc:'Doce e aconchegante',   price:35, visual:'🍨' },
+  { id:'cedro',    name:'Cedro',    emoji:'🌲', desc:'Amadeirado e fresco',   price:38, visual:'🌳' },
+  { id:'rosa',     name:'Rosa',     emoji:'🌹', desc:'Romântico e delicado',  price:38, visual:'🌸' },
+  { id:'canela',   name:'Canela',   emoji:'🍂', desc:'Quente e especiado',    price:35, visual:'🥧' },
+];
+const PAYMENT_OPTS = ['Pix','Cartão de Crédito','Débito','Dinheiro'];
+const DELIVERY_OPTS = [
+  { id:'retirar', title:'Retirar no local',    desc:'Pronto em 3–5 dias úteis' },
+  { id:'entrega', title:'Entrega',             desc:'Estimativa: 5–8 dias úteis' },
+];
+
+let currentPortal = 'atendente';
+let currentPage   = '';
+let orders        = JSON.parse(localStorage.getItem('luz_orders') || '[]');
+let clientCart    = [];
+let clientOrder   = null;
+let clientQty     = {};
+let selDelivery   = 'retirar';
+let selPayClient  = '';
+let clientName    = '';
+let authMode      = 'login';
+
+function saveOrders() { localStorage.setItem('luz_orders', JSON.stringify(orders)); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function switchPortal(p) {
+  currentPortal = p;
+  document.querySelectorAll('.portal-tab').forEach((b,i) =>
+    b.classList.toggle('active', (i===0&&p==='atendente')||(i===1&&p==='cliente')));
+  document.getElementById('login-hint').textContent =
+    p === 'atendente' ? 'Atendente: admin / admin123' : 'Cliente: cliente / vela123';
+  renderAuthForm();
+}
+
+function renderAuthForm() {
+  const authForms = document.getElementById('auth-forms');
+  if (!authForms) return;
+
+  if (currentPortal === 'cliente') {
+    authForms.innerHTML = `
+      <div class="inputs-grid">
+        <input class="inp" id="login-user" type="text" placeholder="Usuário">
+        <input class="inp" id="login-pass" type="password" placeholder="Senha">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+      <button class="btn-secondary" onclick="toggleRegister()">Ainda não tem conta? Cadastre-se</button>
+      <div class="login-hint" id="login-hint">Cliente: cliente / vela123</div>
+    `;
+  } else {
+    authForms.innerHTML = `
+      <div class="inputs-grid">
+        <input class="inp" id="login-user" type="text" placeholder="Usuário">
+        <input class="inp" id="login-pass" type="password" placeholder="Senha">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+      <div class="login-hint" id="login-hint">Atendente: admin / admin123</div>
+    `;
+  }
+}
+
+function toggleRegister() {
+  const authForms = document.getElementById('auth-forms');
+  if (!authForms) return;
+  authMode = authMode === 'login' ? 'register' : 'login';
+
+  if (authMode === 'register') {
+    authForms.innerHTML = `
+      <div class="inputs-grid">
+        <input class="inp" id="register-name" type="text" placeholder="Nome completo">
+        <input class="inp" id="register-email" type="email" placeholder="E-mail">
+        <input class="inp" id="register-user" type="text" placeholder="Escolha um usuário">
+        <input class="inp" id="register-pass" type="password" placeholder="Crie uma senha">
+      </div>
+      <button class="btn-register" onclick="registerCliente()">Cadastrar</button>
+      <button class="btn-secondary" onclick="toggleRegister()">Voltar para login</button>
+      <div class="login-hint" id="login-hint">Cadastre seu cliente e depois faça login.</div>
+    `;
+  } else {
+    renderAuthForm();
+  }
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user')?.value.trim();
+  const p = document.getElementById('login-pass')?.value.trim();
+  if (currentPortal==='atendente' && u==='admin'    && p==='admin123') { startApp('atendente','nova-reserva'); }
+  else if (currentPortal==='cliente' && u==='cliente' && p==='vela123')  { startApp('cliente','catalogo'); }
+  else if (currentPortal==='cliente' && u===localStorage.getItem('luz_cliente_user') && p===localStorage.getItem('luz_cliente_pass')) { startApp('cliente','catalogo'); }
+  else { showToast('Usuário ou senha incorretos'); }
+}
+
+function registerCliente() {
+  const nome = document.getElementById('register-name')?.value.trim();
+  const email = document.getElementById('register-email')?.value.trim();
+  const user = document.getElementById('register-user')?.value.trim();
+  const pass = document.getElementById('register-pass')?.value.trim();
+
+  if (!nome || !email || !user || !pass) { showToast('Preencha todos os campos para cadastro'); return; }
+  localStorage.setItem('luz_cliente_user', user);
+  localStorage.setItem('luz_cliente_pass', pass);
+  localStorage.setItem('luz_cliente_name', nome);
+  showToast('Cadastro realizado com sucesso! Faça login agora.');
+  authMode = 'login';
+  renderAuthForm();
+}
+
+function startApp(portal, firstPage) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('user-badge').textContent = portal === 'atendente' ? 'Atendente' : 'Cliente';
+  renderSidebar(portal);
+  navigateTo(firstPage);
+}
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  clientCart = []; clientOrder = null; clientQty = {}; selDelivery = 'retirar'; selPayClient = '';
+  authMode = 'login';
+  renderAuthForm();
+}
+
+function renderSidebar(portal) {
+  const items = portal==='atendente' ? [
+    { id:'nova-reserva',   icon:'📋', label:'Nova Reserva' },
+    { id:'producao',       icon:'🕯️', label:'Ordem de Produção' },
+    { id:'todas-reservas', icon:'📦', label:'Todas as Reservas' },
+  ] : [
+    { id:'catalogo',   icon:'🕯️', label:'Catálogo' },
+    { id:'carrinho',   icon:'🛒', label:'Carrinho' },
+    { id:'meu-pedido', icon:'📄', label:'Meu Pedido' },
+  ];
+  document.getElementById('sidebar').innerHTML = items.map(i =>
+    `<div class="nav-item" data-page="${i.id}" onclick="navigateTo('${i.id}')"><span class="nav-icon">${i.icon}</span>${i.label}</div>`
+  ).join('');
+}
+
+function navigateTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page===page));
+  const c = document.getElementById('content');
+  c.innerHTML = '';
+  ({ 'nova-reserva':renderNovaReserva, 'producao':renderProducao,
+     'todas-reservas':renderTodasReservas, 'catalogo':renderCatalogo,
+     'carrinho':renderCarrinho, 'meu-pedido':renderMeuPedido })[page]?.();
+}
+
+function renderNovaReserva() {
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Nova Reserva</div>
+      <div class="page-sub">Registre a reserva de um cliente presencial</div>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="label">Nome do Cliente</label>
+          <input class="field" id="r-nome" type="text" placeholder="Nome completo">
+        </div>
+        <div class="form-group">
+          <label class="label">Data da Reserva</label>
+          <input class="field" id="r-data" type="date">
+        </div>
+        <div class="form-group">
+          <label class="label">Quantidade</label>
+          <input class="field" id="r-qty" type="number" min="1" value="1">
+        </div>
+        <div class="form-group full">
+          <label class="label">Fragrância</label>
+          <div class="fragrance-grid">
+            ${FRAGRANCES.map(f => `<div class="frag-opt" data-id="${f.id}" onclick="selFrag_click('${f.id}')">
+              <div class="frag-visual">${f.visual}</div>
+              <div class="frag-name">${f.name}</div>
+              <div class="frag-desc">${f.desc}</div>
+            </div>`).join('')}
+          </div>
+          <input type="hidden" id="r-frag">
+        </div>
+        <div class="form-group full">
+          <label class="label">Forma de Pagamento</label>
+          <div class="pay-grid">
+            ${PAYMENT_OPTS.map(p => `<div class="pay-opt" data-pay="${p}" onclick="selPay_click('${p}')">${p}</div>`).join('')}
+          </div>
+          <input type="hidden" id="r-pay">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+        <button class="btn-add" onclick="submitReserva()">Confirmar Reserva</button>
+      </div>
+    </div>`;
+  document.getElementById('r-data').value = new Date().toISOString().split('T')[0];
+}
+
+function selFrag_click(id) {
+  document.querySelectorAll('.frag-opt').forEach(el => el.classList.toggle('selected', el.dataset.id===id));
+  document.getElementById('r-frag').value = id;
+}
+function selPay_click(pay) {
+  document.querySelectorAll('.pay-opt').forEach(el => el.classList.toggle('selected', el.dataset.pay===pay));
+  document.getElementById('r-pay').value = pay;
+}
+function submitReserva() {
+  const nome = document.getElementById('r-nome').value.trim();
+  const data = document.getElementById('r-data').value;
+  const qty  = parseInt(document.getElementById('r-qty').value)||1;
+  const frag = document.getElementById('r-frag').value;
+  const pay  = document.getElementById('r-pay').value;
+  if (!nome||!frag||!pay) { showToast('Preencha todos os campos'); return; }
+  const f = FRAGRANCES.find(x => x.id===frag);
+  orders.push({ id:Date.now(), nome, data, qty, fragId:frag, fragName:f.name, fragEmoji:f.emoji,
+    payment:pay, status:'pendente', canal:'presencial', criadoEm:new Date().toISOString(),
+    entrega:'retirar', items:[{...f, qty}], total:f.price*qty });
+  saveOrders();
+  showToast('Reserva registrada com sucesso!');
+  navigateTo('nova-reserva');
+}
+
+function renderProducao() {
+  const sorted = [...orders].filter(o => o.status!=='entregue').sort((a,b)=>new Date(a.criadoEm)-new Date(b.criadoEm));
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Ordem de Produção</div>
+      <div class="page-sub">Reservas mais antigas têm prioridade</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">${orders.filter(o=>o.status==='pendente').length}</div><div class="stat-label">Pendentes</div></div>
+      <div class="stat-card"><div class="stat-num">${orders.filter(o=>o.status==='producao').length}</div><div class="stat-label">Em Produção</div></div>
+      <div class="stat-card"><div class="stat-num">${orders.filter(o=>o.status==='entregue').length}</div><div class="stat-label">Entregues</div></div>
+    </div>
+    <div class="orders-list">
+      ${sorted.length===0 ? '<div class="empty-state"><div class="empty-icon">🕯️</div><div class="empty-text">Nenhuma reserva em aberto</div></div>' :
+        sorted.map((o,i)=>`<div class="order-card">
+          <div class="order-num">${i+1}</div>
+          <div class="order-info">
+            <div class="prod-priority">
+              ${i===0?'<span class="badge badge-production">PRÓXIMA</span>':''}
+              <span class="badge badge-${o.status==='pendente'?'pending':'production'}">${o.status==='pendente'?'Pendente':'Em Produção'}</span>
+            </div>
+            <div class="order-name">${o.nome}</div>
+            <div class="order-meta">${o.fragEmoji} ${o.fragName} · ${o.qty} un · ${o.canal} · ${new Date(o.criadoEm).toLocaleDateString('pt-BR')}</div>
+          </div>
+          <select class="status-select" onchange="changeStatus(${o.id},this.value)">
+            <option value="pendente"  ${o.status==='pendente' ?'selected':''}>Pendente</option>
+            <option value="producao"  ${o.status==='producao' ?'selected':''}>Em Produção</option>
+            <option value="entregue"  ${o.status==='entregue' ?'selected':''}>Entregue</option>
+          </select>
+        </div>`).join('')}
+    </div>`;
+}
+function changeStatus(id,status) { const o=orders.find(x=>x.id===id); if(o){o.status=status;saveOrders();showToast('Status atualizado!');renderProducao();} }
+
+function renderTodasReservas() {
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Todas as Reservas</div>
+      <div class="page-sub">Gerencie todas as reservas da loja</div>
+    </div>
+    <div class="search-bar">
+      <input class="search-inp" id="search-q" type="text" placeholder="Buscar por nome..." oninput="filterOrders()">
+      <select class="filter-select" id="filter-status" onchange="filterOrders()">
+        <option value="">Todos os status</option>
+        <option value="pendente">Pendente</option>
+        <option value="producao">Em Produção</option>
+        <option value="entregue">Entregue</option>
+      </select>
+    </div>
+    <div id="orders-list-all"></div>`;
+  filterOrders();
+}
+function filterOrders() {
+  const q=(document.getElementById('search-q').value||'').toLowerCase();
+  const s=document.getElementById('filter-status').value;
+  const filtered=orders.filter(o=>(!q||o.nome.toLowerCase().includes(q))&&(!s||o.status===s))
+    .sort((a,b)=>new Date(b.criadoEm)-new Date(a.criadoEm));
+  const el=document.getElementById('orders-list-all'); if(!el)return;
+  el.innerHTML=filtered.length===0?'<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Nenhuma reserva encontrada</div></div>':
+    '<div class="orders-list">'+filtered.map(o=>`<div class="order-card">
+      <div class="order-num" style="font-size:1rem">${o.fragEmoji}</div>
+      <div class="order-info">
+        <div class="order-name">${o.nome}</div>
+        <div class="order-meta">${o.fragName} · ${o.qty} un · ${o.payment} · ${o.canal} · ${new Date(o.criadoEm).toLocaleDateString('pt-BR')}</div>
+      </div>
+      <span class="badge badge-${o.status==='pendente'?'pending':o.status==='producao'?'production':'delivered'}">${o.status==='pendente'?'Pendente':o.status==='producao'?'Em Produção':'Entregue'}</span>
+      <select class="status-select" onchange="changeStatusAll(${o.id},this.value)">
+        <option value="pendente" ${o.status==='pendente'?'selected':''}>Pendente</option>
+        <option value="producao" ${o.status==='producao'?'selected':''}>Em Produção</option>
+        <option value="entregue" ${o.status==='entregue'?'selected':''}>Entregue</option>
+      </select>
+    </div>`).join('')+'</div>';
+}
+function changeStatusAll(id,status) { const o=orders.find(x=>x.id===id); if(o){o.status=status;saveOrders();showToast('Status atualizado!');filterOrders();} }
+
+function renderCatalogo() {
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Nossas Velas</div>
+      <div class="page-sub">Escolha as fragrâncias que mais combinam com você</div>
+    </div>
+    <div class="candles-grid">
+      ${FRAGRANCES.map(f=>`<div class="candle-card">
+        <div class="candle-visual">${f.visual}</div>
+        <div class="candle-name serif">${f.name}</div>
+        <div class="candle-desc">${f.desc}</div>
+        <div class="candle-price">R$ ${f.price},00</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${f.id}',-1)">−</button>
+          <span class="qty-val" id="qty-${f.id}">${clientQty[f.id]||0}</span>
+          <button class="qty-btn" onclick="changeQty('${f.id}',1)">+</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div style="text-align:right;margin-top:1.5rem;">
+      <button class="btn-add" onclick="goToCart()">Ver Carrinho 🛒</button>
+    </div>`;
+}
+function changeQty(id,delta) {
+  clientQty[id]=Math.max(0,(clientQty[id]||0)+delta);
+  const el=document.getElementById('qty-'+id); if(el)el.textContent=clientQty[id];
+}
+function goToCart() {
+  clientCart=Object.entries(clientQty).filter(([,q])=>q>0).map(([id,qty])=>({...FRAGRANCES.find(x=>x.id===id),qty}));
+  navigateTo('carrinho');
+}
+
+function renderCarrinho() {
+  const total=clientCart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Carrinho</div>
+      <div class="page-sub">Revise seus produtos e finalize a reserva</div>
+    </div>
+    <div class="card">
+      <div class="section-title">Itens selecionados</div>
+      ${clientCart.length===0?'<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-text">Carrinho vazio</div></div>':`
+        <div class="cart-items">
+          ${clientCart.map(i=>`<div class="cart-item">
+            <div class="cart-item-left">
+              <span style="font-size:1.5rem">${i.visual}</span>
+              <div><div class="cart-name">${i.name}</div><div class="cart-qty">${i.qty} un × R$ ${i.price},00</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-weight:700;font-size:13px;">R$ ${i.price*i.qty},00</span>
+              <button class="btn-remove" onclick="removeCart('${i.id}')">×</button>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div style="text-align:right;font-weight:700;font-size:15px;margin-bottom:1.2rem;padding-top:12px;border-top:1px solid rgba(216,205,191,0.6);">Total: R$ ${total},00</div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label class="label">Seu Nome</label>
+          <input class="field" id="c-nome" type="text" placeholder="Nome completo" value="${clientName}">
+        </div>
+        <div class="section-title">Forma de Entrega</div>
+        <div class="delivery-opts" style="margin-bottom:1rem">
+          ${DELIVERY_OPTS.map(d=>`<div class="delivery-opt ${selDelivery===d.id?'selected':''}" data-del="${d.id}" onclick="selDel_click('${d.id}')">
+            <div class="delivery-opt-title">${d.title}</div>
+            <div class="delivery-opt-desc">${d.desc}</div>
+          </div>`).join('')}
+        </div>
+        <div class="section-title">Forma de Pagamento</div>
+        <div class="pay-grid" style="margin-bottom:1rem">
+          ${PAYMENT_OPTS.map(p=>`<div class="pay-opt ${selPayClient===p?'selected':''}" data-pay="${p}" onclick="selPayC_click('${p}')">${p}</div>`).join('')}
+        </div>
+        <input type="hidden" id="c-pay" value="${selPayClient}">
+        <input type="hidden" id="c-del" value="${selDelivery}">
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn-add" onclick="finalizarReserva()">Finalizar Reserva</button>
+        </div>`}
+    </div>`;
+}
+function removeCart(id) { clientCart=clientCart.filter(i=>i.id!==id); delete clientQty[id]; renderCarrinho(); }
+function selDel_click(id) {
+  selDelivery=id;
+  document.querySelectorAll('.delivery-opt').forEach(el=>el.classList.toggle('selected',el.dataset.del===id));
+  document.getElementById('c-del').value=id;
+}
+function selPayC_click(pay) {
+  selPayClient=pay;
+  document.querySelectorAll('.pay-opt').forEach(el=>el.classList.toggle('selected',el.dataset.pay===pay));
+  document.getElementById('c-pay').value=pay;
+}
+function finalizarReserva() {
+  const nome=document.getElementById('c-nome').value.trim();
+  const pay=document.getElementById('c-pay').value;
+  if(!nome){showToast('Informe seu nome');return;}
+  if(!pay){showToast('Escolha a forma de pagamento');return;}
+  if(!clientCart.length){showToast('Carrinho vazio');return;}
+  clientName=nome;
+  const order={id:Date.now(),nome,data:new Date().toISOString().split('T')[0],
+    qty:clientCart.reduce((s,i)=>s+i.qty,0),
+    fragId:clientCart.map(i=>i.id).join(','),
+    fragName:clientCart.map(i=>`${i.visual} ${i.name} (${i.qty}un)`).join(', '),
+    fragEmoji:clientCart[0].visual,payment:pay,status:'pendente',canal:'online',
+    criadoEm:new Date().toISOString(),entrega:selDelivery,
+    items:JSON.parse(JSON.stringify(clientCart)),
+    total:clientCart.reduce((s,i)=>s+i.price*i.qty,0)};
+  orders.push(order); saveOrders();
+  clientOrder=order; clientCart=[]; clientQty={};
+  showToast('Reserva realizada com sucesso!');
+  navigateTo('meu-pedido');
+}
+
+function renderMeuPedido() {
+  document.getElementById('content').innerHTML = `
+    <div class="page-header">
+      <div class="page-title serif">Meu Pedido</div>
+      <div class="page-sub">Acompanhe sua reserva</div>
+    </div>
+    <div class="payment-search" style="margin-bottom:1rem;">
+      <input class="search-inp" id="pedido-search" type="text" placeholder="Buscar pedido pelo seu nome...">
+      <button class="btn-search-order" onclick="buscarPedido()">Buscar</button>
+    </div>
+    <div id="pedido-result">
+      ${clientOrder?renderOrderView(clientOrder):'<div class="empty-state"><div class="empty-icon">📄</div><div class="empty-text">Busque pelo seu nome para ver o pedido</div></div>'}
+    </div>`;
+}
+function buscarPedido() {
+  const q=(document.getElementById('pedido-search').value||'').toLowerCase().trim();
+  if(!q){showToast('Digite seu nome');return;}
+  const found=orders.filter(o=>o.nome.toLowerCase().includes(q)&&o.canal==='online').sort((a,b)=>new Date(b.criadoEm)-new Date(a.criadoEm));
+  document.getElementById('pedido-result').innerHTML=found.length?found.map(renderOrderView).join(''):
+    '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Nenhum pedido encontrado</div></div>';
+}
+function renderOrderView(o) {
+  const statusLabel={pendente:'Pedido recebido',producao:'Em produção',entregue:'Entregue'};
+  const steps=['Pedido recebido','Em produção','Entregue'];
+  const stepIndex={pendente:0,producao:1,entregue:2}[o.status];
+  const itemsHtml=o.items?o.items.map(i=>`<div class="info-row"><span class="info-label">${i.visual} ${i.name}</span><span class="info-val">${i.qty} un × R$ ${i.price},00</span></div>`).join(''):
+    `<div class="info-row"><span class="info-label">${o.fragEmoji} ${o.fragName}</span><span class="info-val">${o.qty} un</span></div>`;
+  const estimativa=o.entrega==='retirar'?'3–5 dias úteis':'5–8 dias úteis';
+  return `<div class="client-order-view" style="margin-bottom:1rem;">
+    <div class="cov-header">
+      <div class="cov-brand">Luz & Aroma — Reserva</div>
+      <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff">${statusLabel[o.status]}</span>
+    </div>
+    <div class="cov-body">
+      <div class="timeline">
+        ${steps.map((s,i)=>`<div class="timeline-step ${i<stepIndex?'done':i===stepIndex?'active':''}">${s}</div>`).join('')}
+      </div>
+      <div class="info-row"><span class="info-label">Cliente</span><span class="info-val">${o.nome}</span></div>
+      <div class="info-row"><span class="info-label">Pedido realizado em</span><span class="info-val">${new Date(o.criadoEm).toLocaleDateString('pt-BR')} às ${new Date(o.criadoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+      ${itemsHtml}
+      <div class="info-row"><span class="info-label">Total</span><span class="info-val" style="color:var(--gold-dark);font-size:15px;">R$ ${o.total||'–'},00</span></div>
+      <div class="info-row"><span class="info-label">Pagamento</span><span class="info-val">${o.payment}</span></div>
+      <div class="info-row"><span class="info-label">Entrega</span><span class="info-val">${o.entrega==='retirar'?'Retirar no local':'Entrega em domicílio'}</span></div>
+      <div class="info-row"><span class="info-label">Estimativa</span><span class="info-val">${estimativa}</span></div>
+    </div>
+  </div>`;
+}
+
+renderAuthForm();
+</script>
+</body>
+</html>
